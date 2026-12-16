@@ -10,6 +10,8 @@ gmt.conf
 gmt
 legend.txt
 DredgePlots.code-workspace
-
+*.lck
+*.~lock*
 
 Data/Bathymetry/Chain25m_blend.grd
+Data/DredgeLocations/DredgePlan.csv

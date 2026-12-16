@@ -1,0 +1,5 @@
+#Default values for Dredge Planning
+#Created 2026-12-16 14:18:53
+
+plan_file="Data/DredgeLocations/DredgePlan.csv"
+bathymetry_file="Data/Bathymetry/Chain25m_blend.grd"
