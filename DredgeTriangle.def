@@ -1,0 +1,10 @@
+#
+#	A long triangle to plot heading.
+# Will have a heading parameter, which is called by $1 R
+#
+
+N: 1 a
+$1 R
+-0.25	-0.5	M
+0.25	-0.5	D
+0		0.5	D

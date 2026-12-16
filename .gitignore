@@ -10,3 +10,6 @@ gmt.conf
 gmt
 legend.txt
 DredgePlots.code-workspace
+
+
+Data/Bathymetry/Chain25m_blend.grd
