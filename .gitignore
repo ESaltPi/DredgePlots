@@ -1,0 +1,12 @@
+# Ignore data directories
+
+
+# Ignore specific file
+test.txt
+test*.ps
+test.cpt
+gmt.history
+gmt.conf
+gmt
+legend.txt
+DredgePlots.code-workspace
