@@ -1,0 +1,15 @@
+#Config file for Dredge Planning
+Area="Chain OTF"
+
+#Config for zoomed parts
+dredgeProj="m"
+dredgeScale="1:40000"
+dredgeWidth=6
+dredgeHeight=6
+dredgeUnit=i
+dredgeBnds="-R-360/0/-85/85" #for mercator proj is required
+
+
+#Config for overview map
+overview_region=-R-16.0/-1.8/-13.0/-0.6+r
+overview_Jparam=O-16.3/-1.7/76/${dredgeWidth}i

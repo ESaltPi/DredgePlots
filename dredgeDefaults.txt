@@ -1,9 +1,11 @@
 #Default values for Dredge Planning
-#Created 2026-12-16 15:00:32
+#Created 2026-12-16 16:23:04
 
 extractcharacter=',' #set csv extract character here
 plan_file="Data/DredgeLocations/DredgePlan.csv"   #Planned dredge locations
-bathymetry_file="Data/Bathymetry/Chain25m_blend.grd"  #bathymetry file for dredge planning. Change depending on location of cruise.
+
+bathymetry_file25m="Data/Bathymetry/Chain25m_blend.grd"  #bathymetry file for dredge planning. Change depending on location of cruise.
+bathymetry_file50m="Data/Bathymetry/Chain50m_blend.grd"
 
 #Published Grids
 grid_01m=@earth_relief_01m       #supplied earth relief

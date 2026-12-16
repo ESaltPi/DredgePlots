@@ -14,5 +14,10 @@ DredgePlots.code-workspace
 *.~lock*
 
 Data/Bathymetry/Chain25m_blend.grd
+Data/Bathymetry/Chain50m_blend.grd
 Data/DredgeLocations/DredgePlan.csv
 dredgeinfo_*.txt
+
+DredgePlan_*.ps
+DredgePlan_*.pdf
+DredgePlan_*.png
