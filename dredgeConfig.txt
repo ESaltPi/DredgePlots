@@ -1,11 +1,15 @@
 #Config file for Dredge Planning
 Area="Chain OTF"
+projecitonlengthKM=1.5       #length of projection
+samplingInterval=10  #Sample spacing in meters
+profileHeight=1.5
+legendHeight=2.1
 
 #Config for zoomed parts
 dredgeProj="m"
 dredgeScale="1:40000"
 dredgeWidth=6
-dredgeHeight=6
+dredgeHeight=5
 dredgeUnit=i
 dredgeBnds="-R-360/0/-85/85" #for mercator proj is required
 

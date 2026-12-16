@@ -41,3 +41,13 @@ EOF
 
 
 
+#Create an example dredge plan spreadsheet. Depths are not necesary
+if [ ! -f Data/DredgeLocations/DredgePlan.csv ]; then
+    echo "Creating DredgePlan.csv"
+    mkdir -p Data/DredgeLocations
+cat << 'EOF' > Data/DredgeLocations/DredgePlan.csv
+Dredge,ID,Lon1,Lat1,Lon2,Lat2,Depth1,Depth2
+1,1a,-14.6174,-1.2601,-14.6157,-1.2536,-5143.0596,-4901.0342
+EOF
+fi
+

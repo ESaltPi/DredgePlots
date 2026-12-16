@@ -270,7 +270,7 @@ gmt plot env1.txt -W1p,black #Shipboard Profile
 
 
 echo Creating Legend
-#setting up variables for legend\
+#setting up variables for legend
 read startLon startLat <<< $(cat dredgeST.txt)
 read endLon endLat <<< $(cat dredgeEND.txt)
 startDepth=$(head -n 1 env1.txt | awk '{printf "%.0f", -$2}')

@@ -53,12 +53,16 @@ if [ ! -f "$configFile" ] || [ "$replaceConfig" -eq 1 ]; then   #If config does 
 cat << EOF > "$configFile"
 #Config file for Dredge Planning
 Area="Chain OTF"
+projecitonlengthKM=1.5       #length of projection
+samplingInterval=10  #Sample spacing in meters
+profileHeight=1.5
+legendHeight=2.1
 
 #Config for zoomed parts
 dredgeProj="m"
 dredgeScale="1:40000"
 dredgeWidth=6
-dredgeHeight=6
+dredgeHeight=5
 dredgeUnit=i
 dredgeBnds="-R-360/0/-85/85" #for mercator proj is required
 
@@ -79,7 +83,7 @@ bash $ScriptPath/checkDredgeExist.sh || exit 1 #Checks if dredge plan file exist
 
 
 
-echo "Extracting Plot information"
+echo "Extracting Dredge information"
 dredgeline=$(echo "$dredge + 1" | bc)
 
 sed -n "${dredgeline}p" "$plan_file" > dredgeinfo_${dredge}.txt
@@ -103,7 +107,6 @@ if [ -e gmt.conf ]; then
 fi
 #
 # Set temporary GMT defaults
-echo Setting temporary GMT defaults...
 gmt set PROJ_LENGTH_UNIT inch
 gmt set PS_MEDIA archA
 gmt set FONT_ANNOT_PRIMARY 8,Helvetica,black
@@ -145,15 +148,15 @@ read midX midY <<< $(cat dredgemidpoint_${dredge}.txt)
 
 
 
-echo Adding Scales
+#Creating overview CPT file
 gridminmax=$(gmt grdinfo $bathymetry_file50m $overview_region -T10)
 gmt makecpt -Clapaz $gridminmax -Z -D -H > z_overview_${dredge}.cpt
 #gmt grd2cpt $bathymetry_file50m -Clapaz -Z -D -H -T10 > z_overview_${dredge}.cpt
 
 
-echo "Creating Bathymetric Map - Overview"
-gmt basemap -J$overview_Jparam $overview_region -B+n -Xc -Y8.75i
-#gmt grdview $bathymetry_file50m $overview_region -J$overview_Jparam -Cz_overview_${dredge}.cpt -I+d -Qc
+echo " -Creating Overview Bathymetric Map"
+gmt basemap -J$overview_Jparam $overview_region -B+n -Xc -Y8.5i
+gmt grdview $bathymetry_file50m $overview_region -J$overview_Jparam -Cz_overview_${dredge}.cpt -I+d -Qc
 gmt basemap -Bpxa0.5g0.5 -Bpya0.2g0.2 -BNSWE --FONT_LABEL=8p --MAP_ANNOT_OBLIQUE=lat_parallel,lon_horizontal
 
 #adding other dredges
@@ -161,16 +164,16 @@ gmt basemap -Bpxa0.5g0.5 -Bpya0.2g0.2 -BNSWE --FONT_LABEL=8p --MAP_ANNOT_OBLIQUE
 
 gmt plot dredgetri_${dredge}.txt -SkDredgeTriangle/.1i -W0.2p,red -Gwhite
 
-echo Adding Box Label
+# Adding Box Label
 echo "$Area: $dredgeID Plan" | gmt text -Dj0.03/0.03 -F+cLT+f8p,black -Gwhite -W0.1p,black
 
+#Will want to calculate point 1.5 km in heading direction from 2nd point to send to bridge. plot with dashed line
+AziF=$(gmt mapproject dredgeline_${dredge}.txt -Af | awk 'NR==2 {print $3}')
+endpointEND=$(awk '{print $1"/"$2}' dredgeEND_${dredge}.txt)
+sed -n '$p' dredgeEND_${dredge}.txt | gmt project -C${endpointEND} -A${AziF} -G${projecitonlengthKM}k -L0/${projecitonlengthKM} -Q | awk '{print $1, $2}' > projectedEndpointsF_${dredge}.txt
 
 
-
-
-
-
-echo "Plotting Zoom"
+echo " -Plotting Zoomed Map"
 #Find region and Jparam for dredge plot
 region_dredge=$(rectreg "${dredgeProj}" "${dredgeScale}" "${midX}" "${midY}" "${dredgeWidth}" "${dredgeHeight}" "${dredgeUnit}" "${dredgeBnds}")
 Jparam_dredge=${dredgeProj}${dredgeScale}
@@ -187,28 +190,95 @@ gmt makecpt -Clapaz $gridminmax -Z -D -H > z_zoom_${dredge}.cpt
 
 
 gmt basemap -J$Jparam_dredge $region_dredge -B+n -Xc -Y${offset}i 
-#gmt grdview $bathymetry_file25m -Cz_zoom_${dredge}.cpt -I+d -Qc   #Blended Grid
-
-gmt plot dredgeline_${dredge}.txt -W0.2p,red
-gmt plot dredgeline_${dredge}.txt -W0.2p,red -Gwhite -Sc0.02i
-gmt plot dredgetri_${dredge}.txt -SkDredgeTriangle/.1i -W0.2p,red -Gwhite
+gmt grdview $bathymetry_file25m -Cz_zoom_${dredge}.cpt -I+d -Qc   #Blended Grid
+gmt plot projectedEndpointsF_${dredge}.txt -W0.5p,red,-
+gmt plot dredgeline_${dredge}.txt -W0.5p,red
+gmt plot dredgeline_${dredge}.txt -W0.5p,red -Gwhite -Sc0.05i
+gmt plot dredgetri_${dredge}.txt -SkDredgeTriangle/.2i -W0.5p,red -Gwhite
 
 gmt basemap -J$Jparam_dredge $region_dredge -Bpxa.02f.01 -Bpya.02f.01 -BNSWe --MAP_ANNOT_OBLIQUE=lat_parallel,lon_horizontal --MAP_ANNOT_OFFSET_PRIMARY=15p --FONT_LABEL=8p 
 gmt basemap -J$Jparam_dredge $region_dredge -Bpxa.02f.01 -Bpya.02f.01 -BNSWe --MAP_ANNOT_OBLIQUE=lat_parallel,lon_horizontal --FORMAT_GEO_MAP=ddd:mm.xx --FONT_LABEL=8p 
 gmt basemap -J$Jparam_dredge $region_dredge -LjLB+o0.2+w1k+u --FONT_LABEL=6p
 
-echo "Plotting colorbar"
+#Add "Plotting colorbar"
 offsetCB=$(echo "($dredgeHeight + 0.1)" | bc -l)
 
-gmt colorbar -Cz_zoom_${dredge}.cpt -D+w${dredgeHeight}/0.1i+v+mu -Bxa200f100+l"Bathymetry Depth (m)" -X${dredgeWidth} -Y0i
+gmt colorbar -Cz_zoom_${dredge}.cpt -D+w${dredgeHeight}/0.1i+v+mu -Bxa100f50+l"Bathymetry Depth (m)" -X${dredgeWidth} -Y0i
 
 
 
 
+echo " -Creating Profile"
 
-#Will want to calculate point 1.5 km in heading direction from 2nd point to send to bridge. plot with dashed line
+gmt sample1d dredgeline_${dredge}.txt -T${samplingInterval}e | gmt mapproject -G+i+a+ue | gmt grdtrack -Af -G$bathymetry_file25m -s+a > profile_${dredge}.txt
+cat dredgeST_${dredge}.txt projectedEndpointsF_${dredge}.txt | gmt sample1d -T${samplingInterval}e | gmt mapproject -G+i+a+ue | gmt grdtrack -Af -G$bathymetry_file25m -s+a > profile2_${dredge}.txt
+
+profile_dist_max=$(gmt spatial dredgeline_${dredge}.txt -Qe | awk '{print $3}') # finds full length of line
+profile_dist_max2=$(cat dredgeST_${dredge}.txt projectedEndpointsF_${dredge}.txt |gmt spatial -Qe | awk '{print $3}') # finds full length of line
+
+
+offsetPF=$(echo "-1*($profileHeight + 0.5)" | bc -l)
+profileRegion=$(gmt info profile2_${dredge}.txt -i3,4 -I1+r2,100)
+
+gmt basemap $profileRegion -JX${dredgeWidth}/${profileHeight}i -B+n -Xc -Y${offsetPF}i
+awk '{print $4, $5}' profile2_${dredge}.txt | gmt plot -W1p,black,-
+awk '{print $4, $5}' profile_${dredge}.txt | gmt plot -W1p,black
+
+gmt basemap $profileRegion -JX${dredgeWidth}/${profileHeight}i -Bxa200f100g200+l"Distance along profile (m)" -Bya50f25g100+l"Depth (m)" -BWSne
+
+
+
+
+echo " -Adding Legend"
+#setting up variables for legend
+read startLon startLat <<< $(cat dredgeST_${dredge}.txt)
+read endLon endLat <<< $(cat dredgeEND_${dredge}.txt)
+read projLon projLat <<< $(awk 'NR==2 {printf "%.4f %.4f", $1, $2}' "projectedEndpointsF_${dredge}.txt")
+startDepth=$(head -n 1 profile_${dredge}.txt | awk '{printf "%.0f", -$5}')
+endDepth=$(tail -n 1 profile_${dredge}.txt | awk '{printf "%.0f", -$5}')
+profileDist=$(printf "%.0f" "$profile_dist_max")
+projheading=$(gmt mapproject dredgeline_${dredge}.txt -Af | awk 'NR==2 {printf "%.1f", $3}')
+
+
+
+
+#echo "This is an unmarked header record not starting with #" > info.txt
+cat << EOF > dredgeinfolegend_${dredge}.txt
+H 24p,Helvetica Dredge $dredge (Dredge ID: ${dredgeID})
+G 0.5l
+D 0.1i 1p,black
+T Start Lat: $startLat, Start Lon: $startLon
+G 1.5l
+T End Lat: $endLat, End Lon: $endLon
+G 1.5l
+T Start Depth: ${startDepth}m, End Depth: ${endDepth}m
+G 1.5l
+T Track Length: ${profileDist}m
+G 1.5l
+T Projected Endpoint: Lon=$projLon, Lat=$projLat
+G 1.5l
+T Heading: ${projheading}\\260
+EOF
+
+
+
+
+offset5=$(echo "($overviewHeight + $dredgeHeight + $offsetPF + 5.25)" | bc -l)
+
+gmt basemap -R0/1/0/1 -JX${dredgeWidth}/${legendHeight}i -B0 -Xc -Y${offset5}i
+gmt legend dredgeinfolegend_${dredge}.txt -R0/1/0/1 -JX${dredgeWidth}/${legendHeight}i -DjMC+w${dredgeWidth} --FONT_ANNOT_PRIMARY=16p -Vq -Y-0.4i
+
+
+
 
 gmt end show
 
+
+mv $plotName* DredgePlans
+
+
+
+
 rm -f dredgeinfo_${dredge}.txt dredgeST_${dredge}.txt dredgeEND_${dredge}.txt dredgeline_${dredge}.txt dredgemidpoint_${dredge}.txt dredgetri_${dredge}.txt
+rm -f projectedEndpointsF_${dredge}.txt profile_${dredge}.txt profile2_${dredge}.txt dredgeinfolegend_${dredge}.txt
 rm -f z_overview_${dredge}.cpt z_zoom_${dredge}.cpt
