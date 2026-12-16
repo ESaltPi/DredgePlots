@@ -15,3 +15,4 @@ DredgePlots.code-workspace
 
 Data/Bathymetry/Chain25m_blend.grd
 Data/DredgeLocations/DredgePlan.csv
+dredgeinfo_*.txt

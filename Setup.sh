@@ -35,7 +35,7 @@ Here is the directory structure
 │   └── USBL                            # Folder for USBL data. Possibly in the form of PSONLLD_<date_time>.txt
 ├── DredgePlans                         # Folder for dredge plan images
 ├── DredgeProducts                      # Folder for dredge product images
-└── SupportScripts                      # Folder for supporting scripts
+└── DredgeScripts                      # Folder for supporting dredge scripts
 ```
 EOF
 

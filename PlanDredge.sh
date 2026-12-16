@@ -6,8 +6,13 @@
 #Usage: bash PlanDredge.sh <dredge number>
 
 #Set Script Path
-ScriptPath=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/SupportScripts
+ScriptPath=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/DredgeScripts
 export ScriptPath
+
+#Set Data Path
+datapath=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/Data
+export datapath
+
 
 source $ScriptPath/inputDredgeNumber.sh "$1"  #Returns dredge number to plan: $dredge
 export dredge
@@ -29,6 +34,10 @@ cat << EOF > "$defaultsFile"
 
 plan_file="Data/DredgeLocations/DredgePlan.csv"
 bathymetry_file="Data/Bathymetry/Chain25m_blend.grd"
+
+#Published Grids
+grid_01m=@earth_relief_01m       #supplied earth relief
+grid_30s=@earth_relief_30s       #supplied earth relief
 EOF
 fi
 
@@ -38,3 +47,10 @@ source "$defaultsFile"
 set +a
 
 bash $ScriptPath/checkDredgeExist.sh || exit 1 #Checks if dredge plan file exists. Exits if not.
+
+
+
+
+
+echo "Extracting Plot information"
+sed -n "${dredge}p" "$plan_file" > dredgeinfo_${dredge}.txt

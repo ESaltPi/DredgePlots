@@ -25,8 +25,8 @@ plates=$datapath/Bird2003_PlateBoundaries/pb2002_boundaries.dig
 
 
 #Published Grids
-grid_01m=@earth_relief_01m       #supplied earth releif
-grid_30s=@earth_relief_30s       #supplied earth releif
+grid_01m=@earth_relief_01m       #supplied earth relief
+grid_30s=@earth_relief_30s       #supplied earth relief
 
 #Chain Bathy
 filename1=$datapath/BathyGrids/Chain_Bathy_100m_neg.grd   #PiLAB Bathy

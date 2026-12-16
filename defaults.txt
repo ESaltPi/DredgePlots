@@ -1,5 +1,9 @@
 #Default values for Dredge Planning
-#Created 2026-12-16 14:18:53
+#Created 2026-12-16 14:54:18
 
 plan_file="Data/DredgeLocations/DredgePlan.csv"
 bathymetry_file="Data/Bathymetry/Chain25m_blend.grd"
+
+#Published Grids
+grid_01m=@earth_relief_01m       #supplied earth relief
+grid_30s=@earth_relief_30s       #supplied earth relief
