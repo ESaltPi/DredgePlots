@@ -18,7 +18,8 @@ Put your bathymetry file in Data/Bathymetry/
 
 When ready, run `bash PlanDredge.sh <dredge number>`, although it will prompt you if you leave out the number.
 
-
+# Requirements
+Generic Mapping Tools (GMT, 6.5+), Python
 
 
 *I'm still working on this... Will have post processing script up eventually.

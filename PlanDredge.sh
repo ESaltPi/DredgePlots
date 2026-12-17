@@ -203,7 +203,7 @@ gmt basemap -J$Jparam_dredge $region_dredge -LjLB+o0.2+w1k+u --FONT_LABEL=6p
 #Add "Plotting colorbar"
 offsetCB=$(echo "($dredgeHeight + 0.1)" | bc -l)
 
-gmt colorbar -Cz_zoom_${dredge}.cpt -D+w${dredgeHeight}/0.1i+v+mu -Bxa100f50+l"Bathymetry Depth (m)" -X${dredgeWidth} -Y0i
+gmt colorbar -Cz_zoom_${dredge}.cpt -D+w${dredgeHeight}/0.1i+v+mu -Bxa100f50+l"Bathymetry Depth (m)"+a90 -X${dredgeWidth} -Y0i
 
 
 
@@ -278,7 +278,7 @@ mv $plotName* DredgePlans
 
 
 
-
+rm -f gmt.conf gmt.history
 rm -f dredgeinfo_${dredge}.txt dredgeST_${dredge}.txt dredgeEND_${dredge}.txt dredgeline_${dredge}.txt dredgemidpoint_${dredge}.txt dredgetri_${dredge}.txt
 rm -f projectedEndpointsF_${dredge}.txt profile_${dredge}.txt profile2_${dredge}.txt dredgeinfolegend_${dredge}.txt
 rm -f z_overview_${dredge}.cpt z_zoom_${dredge}.cpt

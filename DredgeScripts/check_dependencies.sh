@@ -20,7 +20,8 @@ info() {
 
 failed=0
 
-for prog in python gmt mbinfo matlab parallel; do
+#for prog in python gmt mbinfo matlab parallel; do
+for prog in python gmt; do
     if command -v "$prog" >/dev/null 2>&1; then
         case "$prog" in
             python)   info "Python: $(python --version 2>&1)" ;;
